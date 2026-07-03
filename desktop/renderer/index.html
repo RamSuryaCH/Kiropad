@@ -243,6 +243,9 @@
       if (state.pairingCode) updateCodeDisplay(state.pairingCode);
       if (typeof state.connectedDevices === 'number') {
         $('device-count').textContent = `${state.connectedDevices} connected`;
+        const disconnectBtn = $('btn-disconnect');
+        disconnectBtn.disabled = state.connectedDevices === 0;
+        disconnectBtn.title = state.connectedDevices === 0 ? "No devices connected" : "Disconnect all connected devices";
       }
       if (typeof state.isRunning === 'boolean') {
         $('status-dot').className = state.isRunning ? 'status-dot' : 'status-dot offline';
@@ -251,13 +254,20 @@
       updateTunnel(state.tunnelUrl, state.tunnelRunning);
       updateQR(state.qrCode);
 
+      const newCodeBtn = $('btn-new-code');
       if (state.isLockedOut) {
         lockoutBanner.style.display = 'block';
         const min = Math.floor(state.lockoutSeconds / 60);
         const sec = state.lockoutSeconds % 60;
         lockoutTime.textContent = `${min}:${sec.toString().padStart(2, '0')}`;
+        newCodeBtn.disabled = true;
+        newCodeBtn.title = "Locked out due to too many failed attempts";
       } else {
         lockoutBanner.style.display = 'none';
+        if (newCodeBtn.textContent === 'New Code') {
+          newCodeBtn.disabled = false;
+        }
+        newCodeBtn.title = "Generate new pairing code";
       }
     }
 
