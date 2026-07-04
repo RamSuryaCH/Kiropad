@@ -77,17 +77,27 @@ export class TunnelManager extends EventEmitter {
     // cloudflared prints the tunnel URL to stderr
     let stderrBuffer = '';
     proc.stderr?.on('data', (data: Buffer) => {
+      // ⚡ Bolt: Return early and prevent unbounded buffer growth and redundant regex execution
+      // once the tunnel URL has already been found.
+      if (this._url) return;
+
       stderrBuffer += data.toString();
       const match = stderrBuffer.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/);
       if (match && !this._url) {
         this._url = match[0];
         this._running = true;
         this.emit('url-ready', this._url);
+        // ⚡ Bolt: Clear buffer to free memory since we don't need it anymore
+        stderrBuffer = '';
       }
     });
 
     // Also check stdout (some versions print there)
     proc.stdout?.on('data', (data: Buffer) => {
+      // ⚡ Bolt: Return early once we have the URL to prevent unnecessary string conversions
+      // and expensive regex matching on every chunk of output.
+      if (this._url) return;
+
       const text = data.toString();
       const match = text.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/);
       if (match && !this._url) {
