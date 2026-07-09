@@ -243,6 +243,14 @@
       if (state.pairingCode) updateCodeDisplay(state.pairingCode);
       if (typeof state.connectedDevices === 'number') {
         $('device-count').textContent = `${state.connectedDevices} connected`;
+        const disconnectBtn = $('btn-disconnect');
+        if (state.connectedDevices === 0) {
+          disconnectBtn.disabled = true;
+          disconnectBtn.title = "No devices connected";
+        } else {
+          disconnectBtn.disabled = false;
+          disconnectBtn.title = "Disconnect all connected devices";
+        }
       }
       if (typeof state.isRunning === 'boolean') {
         $('status-dot').className = state.isRunning ? 'status-dot' : 'status-dot offline';
@@ -276,12 +284,14 @@
     $('btn-new-code').addEventListener('click', async () => {
       const btn = $('btn-new-code');
       btn.disabled = true;
+      btn.title = "Generating new code…";
       btn.textContent = 'Generating…';
       try {
         await window.kiropad.regenerateCode();
         startExpiryTimer();
       } finally {
         btn.disabled = false;
+        btn.title = "Generate new pairing code";
         btn.textContent = 'New Code';
       }
     });
