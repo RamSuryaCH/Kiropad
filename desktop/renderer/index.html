@@ -163,7 +163,7 @@
     <div class="actions">
       <button class="btn btn-primary" id="btn-new-code" aria-label="Generate new pairing code">New Code</button>
       <button class="btn" id="btn-copy-url" aria-label="Copy connection URL to clipboard">Copy URL</button>
-      <button class="btn" id="btn-disconnect" aria-label="Disconnect all connected devices">Disconnect</button>
+      <button class="btn" id="btn-disconnect" aria-label="Disconnect all connected devices" disabled title="No devices connected">Disconnect</button>
     </div>
 
     <!-- Status -->
@@ -243,6 +243,14 @@
       if (state.pairingCode) updateCodeDisplay(state.pairingCode);
       if (typeof state.connectedDevices === 'number') {
         $('device-count').textContent = `${state.connectedDevices} connected`;
+        const disconnectBtn = $('btn-disconnect');
+        if (state.connectedDevices === 0) {
+          disconnectBtn.disabled = true;
+          disconnectBtn.title = 'No devices connected';
+        } else {
+          disconnectBtn.disabled = false;
+          disconnectBtn.title = 'Disconnect all connected devices';
+        }
       }
       if (typeof state.isRunning === 'boolean') {
         $('status-dot').className = state.isRunning ? 'status-dot' : 'status-dot offline';
