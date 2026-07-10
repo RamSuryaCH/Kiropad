@@ -77,23 +77,41 @@ export class TunnelManager extends EventEmitter {
     // cloudflared prints the tunnel URL to stderr
     let stderrBuffer = '';
     proc.stderr?.on('data', (data: Buffer) => {
+      // ⚡ Bolt: Early return if URL already found to save CPU, and clear buffer to free memory
+      if (this._url) {
+        if (stderrBuffer.length > 0) stderrBuffer = '';
+        return;
+      }
       stderrBuffer += data.toString();
       const match = stderrBuffer.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/);
-      if (match && !this._url) {
+      if (match) {
         this._url = match[0];
         this._running = true;
         this.emit('url-ready', this._url);
+        stderrBuffer = ''; // Free memory
+      } else if (stderrBuffer.length > 4096) {
+        // Prevent unbounded memory growth
+        stderrBuffer = stderrBuffer.slice(-2048);
       }
     });
 
     // Also check stdout (some versions print there)
+    let stdoutBuffer = '';
     proc.stdout?.on('data', (data: Buffer) => {
-      const text = data.toString();
-      const match = text.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/);
-      if (match && !this._url) {
+      // ⚡ Bolt: Early return if URL already found to save CPU, and clear buffer to free memory
+      if (this._url) {
+        if (stdoutBuffer.length > 0) stdoutBuffer = '';
+        return;
+      }
+      stdoutBuffer += data.toString();
+      const match = stdoutBuffer.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/);
+      if (match) {
         this._url = match[0];
         this._running = true;
         this.emit('url-ready', this._url);
+        stdoutBuffer = ''; // Free memory
+      } else if (stdoutBuffer.length > 4096) {
+        stdoutBuffer = stdoutBuffer.slice(-2048);
       }
     });
 
