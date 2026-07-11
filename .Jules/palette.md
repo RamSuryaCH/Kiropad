@@ -5,3 +5,7 @@
 ## 2024-10-24 - Cohesive Screen Reader Announcements for OTP Digits
 **Learning:** Screen readers read individual dynamic digits disjointedly when split into separate elements. Generic elements with aria-label are ignored without semantic roles.
 **Action:** Use a visually hidden (.sr-only) text node inside an aria-live container to announce space-separated digits cohesively, while hiding visual digits with aria-hidden="true".
+
+## 2024-05-24 - Dynamic Disabled States
+**Learning:** When disabling UI buttons based on dynamic application state, users lack context for why the action is unavailable.
+**Action:** Always provide an explanatory `title` attribute or tooltip to clarify why the action is disabled to improve UX.
