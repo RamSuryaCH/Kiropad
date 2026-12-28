@@ -13,6 +13,7 @@
     "dist": "tsc && electron-builder --mac --publish never"
   },
   "dependencies": {
+    "@kiropad/protocol": "file:../packages/protocol",
     "dotenv": "^17.4.2",
     "qrcode-generator": "^2.0.4",
     "ws": "^8.14.0"
