@@ -56,8 +56,8 @@ const PROMPT_COOLDOWN_MS = 1000;
 /**
  * Sanitize a cwd path — must be absolute, not contain traversal, and be bound to WORKSPACE.
  */
-export function sanitizeCwd(cwd: string | undefined): string {
-  if (!cwd) return WORKSPACE;
+export function sanitizeCwd(cwd: unknown): string {
+  if (!cwd || typeof cwd !== 'string') return WORKSPACE;
   const resolved = resolve(WORKSPACE, cwd);
   const rel = relative(WORKSPACE, resolved);
   // Ensure the resolved path is within the WORKSPACE

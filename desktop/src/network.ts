@@ -25,32 +25,27 @@ export function getLocalIP(): string {
 
   const interfaces = os.networkInterfaces();
 
+  let bestPriority = 99;
   let resolvedIP = '127.0.0.1';
 
-  // Prefer en0 (Wi-Fi on macOS) first
-  for (const name of ['en0', 'en1', 'Wi-Fi', 'Ethernet']) {
+  for (const name in interfaces) {
     const iface = interfaces[name];
     if (!iface) continue;
+
     for (const addr of iface) {
       if (addr.family === 'IPv4' && !addr.internal) {
-        resolvedIP = addr.address;
-        break;
-      }
-    }
-    if (resolvedIP !== '127.0.0.1') break;
-  }
+        if (name === 'en0') {
+          cachedIP = addr.address;
+          cacheExpiry = now + CACHE_TTL;
+          return addr.address;
+        }
 
-  // Fallback: any non-internal IPv4
-  if (resolvedIP === '127.0.0.1') {
-    for (const iface of Object.values(interfaces)) {
-      if (!iface) continue;
-      for (const addr of iface) {
-        if (addr.family === 'IPv4' && !addr.internal) {
+        const p = name === 'en1' ? 1 : name === 'Wi-Fi' ? 2 : name === 'Ethernet' ? 3 : 4;
+        if (p < bestPriority) {
+          bestPriority = p;
           resolvedIP = addr.address;
-          break;
         }
       }
-      if (resolvedIP !== '127.0.0.1') break;
     }
   }
 
